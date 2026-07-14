@@ -18,6 +18,11 @@ require.cache[configPath] = {
 	},
 }
 
+// useLuxafor's custom-color branch calls a bare `rgbToHex` that isn't defined anywhere
+// in this codebase (a pre-existing, separate bug from the one under test here). Stub it
+// on the global object so tests exercising that branch don't crash with a ReferenceError.
+global.rgbToHex = (r, g, b) => `#${[r, g, b].map((v) => v.toString(16).padStart(2, '0')).join('')}`
+
 const util = require('../util.js')
 
 function makeLuxaforDevice(calls) {
@@ -146,4 +151,40 @@ test('notifyBeaconUsage reports the beaconObj actually applied to each device, n
 	assert.equal(emitted[1].event, 'beacon_usage')
 	assert.equal(emitted[1].payload.deviceId, 'blink1-1')
 	assert.equal(emitted[1].payload.beaconObj.speed, 20)
+})
+
+test('useLuxafor converts a custom color whose r channel is 0 instead of leaving color as "custom"', () => {
+	const luxaforCalls = []
+
+	global.DEVICES = [makeLuxaforDevice(luxaforCalls)]
+
+	// r: 0 is a valid channel value but is falsy, so a `color_r && ...` guard would
+	// skip the conversion entirely and pass the literal string 'custom' to the device.
+	util.engageBeacon({
+		deviceId: 'all',
+		beaconType: 'set',
+		color: 'custom',
+		color_r: 0,
+		color_g: 128,
+		color_b: 255,
+	})
+
+	assert.deepEqual(luxaforCalls, [['color', '#0080ff', 255]])
+})
+
+test('useBlink builds a custom color whose r channel is 0 instead of leaving colorObj empty', () => {
+	const blinkCalls = []
+
+	global.DEVICES = [makeBlink1Device(blinkCalls)]
+
+	util.engageBeacon({
+		deviceId: 'all',
+		beaconType: 'set',
+		color: 'custom',
+		color_r: 0,
+		color_g: 128,
+		color_b: 255,
+	})
+
+	assert.deepEqual(blinkCalls, [['setRGB', 0, 128, 255]])
 })

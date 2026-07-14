@@ -317,7 +317,7 @@ function useLuxafor(luxaforDevice, beaconObj) {
 	}
 
 	if (beaconObj.color == 'custom') {
-		if (beaconObj.color_r && beaconObj.color_g && beaconObj.color_b) {
+		if (beaconObj.color_r !== undefined && beaconObj.color_g !== undefined && beaconObj.color_b !== undefined) {
 			//convert rgb to hex
 			let hex = rgbToHex(beaconObj.color_r, beaconObj.color_g, beaconObj.color_b)
 			beaconObj.color = hex
@@ -378,7 +378,7 @@ function useBlink(blinkDevice, beaconObj) {
 	}
 
 	if (beaconObj.color == 'custom') {
-		if (beaconObj.color_r && beaconObj.color_g && beaconObj.color_b) {
+		if (beaconObj.color_r !== undefined && beaconObj.color_g !== undefined && beaconObj.color_b !== undefined) {
 			//convert rgb to hex
 			colorObj = {
 				r: beaconObj.color_r,
@@ -451,7 +451,7 @@ function useBusylight(busylightDevice, beaconObj) {
 	}
 
 	if (beaconObj.color == 'custom') {
-		if (beaconObj.color_r && beaconObj.color_g && beaconObj.color_b) {
+		if (beaconObj.color_r !== undefined && beaconObj.color_g !== undefined && beaconObj.color_b !== undefined) {
 			//convert rgb to hex
 			colorObj = {
 				r: beaconObj.color_r,
