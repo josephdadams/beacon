@@ -63,6 +63,70 @@ test('engageBeacon does not leak per-device mutations across devices when target
 	assert.deepEqual(blinkCalls, [['fadeToRGB', 20, 255, 0, 0]])
 })
 
+test('useLuxafor converts color_r/color_g/color_b to a hex string when color is "custom"', () => {
+	const luxaforCalls = []
+
+	global.DEVICES = [makeLuxaforDevice(luxaforCalls)]
+
+	util.engageBeacon({
+		deviceId: 'luxafor-1',
+		beaconType: 'set',
+		color: 'custom',
+		color_r: 10,
+		color_g: 128,
+		color_b: 255,
+	})
+
+	assert.deepEqual(luxaforCalls, [['color', '#0a80ff', 255]])
+})
+
+test('useLuxafor uses hex directly when color is "custom" and hex is given', () => {
+	const luxaforCalls = []
+
+	global.DEVICES = [makeLuxaforDevice(luxaforCalls)]
+
+	util.engageBeacon({
+		deviceId: 'luxafor-1',
+		beaconType: 'set',
+		color: 'custom',
+		hex: '#abcdef',
+	})
+
+	assert.deepEqual(luxaforCalls, [['color', '#abcdef', 255]])
+})
+
+test('useBlink uses color_r/color_g/color_b directly when color is "custom"', () => {
+	const blinkCalls = []
+
+	global.DEVICES = [makeBlink1Device(blinkCalls)]
+
+	util.engageBeacon({
+		deviceId: 'blink1-1',
+		beaconType: 'set',
+		color: 'custom',
+		color_r: 10,
+		color_g: 20,
+		color_b: 30,
+	})
+
+	assert.deepEqual(blinkCalls, [['setRGB', 10, 20, 30]])
+})
+
+test('useBlink converts hex to rgb when color is "custom" and hex is given', () => {
+	const blinkCalls = []
+
+	global.DEVICES = [makeBlink1Device(blinkCalls)]
+
+	util.engageBeacon({
+		deviceId: 'blink1-1',
+		beaconType: 'set',
+		color: 'custom',
+		hex: '#0080ff',
+	})
+
+	assert.deepEqual(blinkCalls, [['setRGB', 0, 128, 255]])
+})
+
 test('notifyBeaconUsage reports the beaconObj actually applied to each device, not a shared/mutated one', () => {
 	const luxaforCalls = []
 	const blinkCalls = []

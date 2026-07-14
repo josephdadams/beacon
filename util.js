@@ -282,6 +282,34 @@ function playSound(beaconObj) {
 	}
 }
 
+function rgbToHex(r, g, b) {
+	const toHex = (value) => {
+		const clamped = Math.max(0, Math.min(255, Math.round(Number(value))))
+		return clamped.toString(16).padStart(2, '0')
+	}
+
+	return `#${toHex(r)}${toHex(g)}${toHex(b)}`
+}
+
+function hexToRgb(hex) {
+	let normalized = hex.replace('#', '')
+
+	if (normalized.length == 3) {
+		normalized = normalized
+			.split('')
+			.map((char) => char + char)
+			.join('')
+	}
+
+	return {
+		id: 'custom',
+		r: parseInt(normalized.substring(0, 2), 16),
+		g: parseInt(normalized.substring(2, 4), 16),
+		b: parseInt(normalized.substring(4, 6), 16),
+		hex: `#${normalized}`,
+	}
+}
+
 function useLuxafor(luxaforDevice, beaconObj) {
 	//make sure beaconObj has proper color and target property
 	if (!beaconObj.color) {
