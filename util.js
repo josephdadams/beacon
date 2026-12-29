@@ -1,8 +1,9 @@
 'use strict'
 
-const { app, Notification, nativeImage, systemPreferences, Menu, shell, screen } = require('electron')
+const { app, Notification, nativeImage, systemPreferences, Menu, shell } = require('electron')
 
 const config = require('./config.js')
+const screens = require('./screens.js')
 
 const package_json = require('./package.json')
 const VERSION = package_json.version
@@ -48,16 +49,15 @@ function setUpBeacons() {
 }
 
 function detectScreens() {
-	let screenDevices = screen.getAllDisplays()
-	global.win.webContents.send('screens', screenDevices)
-	//loop through the screens and add them to the devices array
-	for (let i = 0; i < screenDevices.length; i++) {
-		let screenDevice = {}
-		screenDevice.deviceId = 'screen-' + (i + 1)
-		screenDevice.deviceType = 'screen'
-		screenDevice.deviceName = 'Screen ' + (i + 1)
-		global.DEVICES.push(screenDevice)
-	}
+	const screenDevices = screens.refresh().map((displayId, i) => ({
+		deviceId: 'screen-' + (i + 1),
+		deviceType: 'screen',
+		deviceName: 'Screen ' + (i + 1),
+		displayId,
+	}))
+
+	//this also runs when displays change, so replace the previous screens and leave the USB devices alone
+	global.DEVICES = [...screenDevices, ...global.DEVICES.filter((device) => device.deviceType !== 'screen')]
 }
 
 function detectLuxafor() {
@@ -275,7 +275,7 @@ function playSound(beaconObj) {
 
 				if (soundObj) {
 					//play the sound file
-					global.win.webContents.send('sound', beaconObj, soundObj)
+					screens.playSound(beaconObj, soundObj)
 				}
 			}
 		}
@@ -514,18 +514,21 @@ function useScreen(screenDevice, beaconObj) {
 		switch (beaconObj.beaconType) {
 			default:
 				//for now, let the renderer process decide what to do with the beacon object
-				global.win.showInactive()
-				global.win.webContents.send('beacon', beaconObj)
+				screens.showBeacon(screenDevice.displayId, beaconObj)
 				break
 		}
 	} else {
-		global.win.hide() //hide the window if the on screen beacon is not allowed
+		screens.hide(screenDevice.displayId) //hide the window if the on screen beacon is not allowed
 	}
 }
 
 module.exports = {
 	startUp() {
 		setUpBeacons()
+	},
+
+	detectScreens() {
+		detectScreens()
 	},
 
 	showNotification(beaconObj) {
