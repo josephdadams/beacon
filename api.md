@@ -46,6 +46,10 @@ Returns whether remote control is currently enabled or not in beacon
 
 Returns a list of devices/beacons available.
 
+Each connected display is its own device: `screen-1`, `screen-2`, and so on. `screen-1` is the primary display when beacon starts. A beacon sent to one of these shows on that display only, and `all` shows it on every display. Sounds play once, however many displays there are.
+
+The list is updated when displays are connected or removed. The remaining screens are always numbered from `screen-1` without gaps, and a display that is reconnected while beacon is running gets its previous number back.
+
 ### REST: `/colors`: GET
 
 ### socket.io: 'colors'

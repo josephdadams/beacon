@@ -708,7 +708,6 @@ __metadata:
     electron-builder: "npm:^25.1.8"
     electron-context-menu: "npm:^3.0.0"
     electron-debug: "npm:^3.2.0"
-    electron-positioner: "npm:^4.1.0"
     electron-store: "npm:^8.0.0"
     electron-unhandled: "npm:^3.0.2"
     electron-updater: "npm:^4.3.8"
@@ -1577,13 +1576,6 @@ __metadata:
     keyboardevent-from-electron-accelerator: "npm:^2.0.0"
     keyboardevents-areequal: "npm:^0.2.1"
   checksum: 10c0/6490a1dd0155926d5664500d45a5acb4771ba96e3ad4a878367e24ab96096c8824197cf3e2890a4f51b0307665afe680fe5f22dae2e4ba781cf32ddab9dcc335
-  languageName: node
-  linkType: hard
-
-"electron-positioner@npm:^4.1.0":
-  version: 4.1.0
-  resolution: "electron-positioner@npm:4.1.0"
-  checksum: 10c0/c7c3a0b8712643ce8ddcefce1265947d58d43454c7a6e219e596fb5e6dba97c677cedb80b2071b317f4e5bd13dbbca4c77a3baf77d9031a207a95c4da15b4099
   languageName: node
   linkType: hard
 
