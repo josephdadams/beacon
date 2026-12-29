@@ -48,6 +48,16 @@ function makeBlink1Device(calls) {
 	}
 }
 
+function makeBusylightDevice(calls) {
+	return {
+		deviceId: 'busylight-1',
+		deviceType: 'busylight',
+		light: (...args) => calls.push(['light', ...args]),
+		pulse: (...args) => calls.push(['pulse', ...args]),
+		off: () => {},
+	}
+}
+
 test.beforeEach(() => {
 	global.COLORS = [{ id: 'red', label: 'Red', r: 255, g: 0, b: 0, hex: '#ff0000' }]
 	global.io = { sockets: { emit: () => {} } }
@@ -187,4 +197,27 @@ test('useBlink builds a custom color whose r channel is 0 instead of leaving col
 	})
 
 	assert.deepEqual(blinkCalls, [['setRGB', 0, 128, 255]])
+})
+
+test('useBusylight uses the name of a listed color and the hex value of a custom one', () => {
+	const colors = [
+		[{ color: 'red' }, 'red', '#ff0000'],
+		[{ color: 'custom', color_r: 0, color_g: 128, color_b: 255 }, '#0080ff', '#0080ff'],
+		[{ color: 'custom', hex: '#0080ff' }, '#0080ff', '#0080ff'],
+	]
+
+	for (const [color, light, pulse] of colors) {
+		const calls = []
+		global.DEVICES = [makeBusylightDevice(calls)]
+
+		util.engageBeacon({ deviceId: 'busylight-1', beaconType: 'set', ...color })
+		util.engageBeacon({ deviceId: 'busylight-1', beaconType: 'fade', ...color })
+		util.engageBeacon({ deviceId: 'busylight-1', beaconType: 'flash', speed: 50, repeat: 0.001, ...color })
+
+		assert.deepEqual(calls, [
+			['light', light],
+			['light', light],
+			['pulse', [pulse], 50],
+		])
+	}
 })

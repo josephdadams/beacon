@@ -453,11 +453,7 @@ function useBusylight(busylightDevice, beaconObj) {
 	if (beaconObj.color == 'custom') {
 		if (beaconObj.color_r !== undefined && beaconObj.color_g !== undefined && beaconObj.color_b !== undefined) {
 			//convert rgb to hex
-			colorObj = {
-				r: beaconObj.color_r,
-				g: beaconObj.color_g,
-				b: beaconObj.color_b,
-			}
+			colorObj = hexToRgb(rgbToHex(beaconObj.color_r, beaconObj.color_g, beaconObj.color_b))
 		} else if (beaconObj.hex) {
 			colorObj = hexToRgb(beaconObj.hex)
 		}
@@ -474,7 +470,8 @@ function useBusylight(busylightDevice, beaconObj) {
 		switch (beaconObj.beaconType) {
 			case 'set':
 			case 'fade': //couldn't really find a good way to fade this one
-				busylightDevice.light(colorObj.id)
+				//custom colors have no name the busylight library knows, so use the hex value
+				busylightDevice.light(colorObj.id == 'custom' ? colorObj.hex : colorObj.id)
 				break
 			case 'flash':
 				if (!beaconObj.speed) {
